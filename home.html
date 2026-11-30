@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สนามมอนสเตอร์ยักษ์ – เกม 3 มิติ เล่นบนเบราว์เซอร์</title>
+<meta name="description" content="เกม 3 มิติ คุณสูง 1.7 เมตร ยืนกลางสนามที่มีมอนสเตอร์สูงถึง 600 เมตร เสกเอง ดึงด้วยปืนแรงโน้มถ่วง บินได้ และดูมันสู้กันเอง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#d6e9f5;
+  --sky-deep:#b9d7ea;
+  --ink:#12202e;
+  --grass:#566a2c;
+  --grass-deep:#3f4f1f;
+  --pin:#ffc93c;
+  --paper:#f6fbff;
+  --head:'Mitr','Noto Sans Thai',system-ui,sans-serif;
+  --body:'Sarabun','Noto Sans Thai',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.65}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.25;margin:0}
+h1{font-size:clamp(2.1rem,6.2vw,3.9rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:14px}
+p{margin:0 0 14px}
+
+/* hero */
+.hero{padding:44px 0 0}
+.hero p.lead{max-width:34em;font-size:1.15rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.btn{display:inline-block;font-family:var(--head);font-weight:500;font-size:1.1rem;text-decoration:none;padding:14px 26px;border-radius:6px;border:2px solid var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+
+/* scale chart – the one memorable element */
+.chart{margin-top:40px;position:relative;height:392px;display:flex;align-items:flex-end;gap:clamp(8px,2.6vw,26px);padding:0 4px;overflow-x:auto;overflow-y:hidden}
+.chart::after{content:"";position:absolute;left:0;right:0;bottom:62px;height:0;border-top:2px solid var(--grass-deep);pointer-events:none}
+.col{flex:1 0 56px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding-bottom:0;position:relative;z-index:1}
+.bar{width:100%;max-width:92px;height:var(--h);background:var(--ink);border-radius:3px 3px 0 0;margin-bottom:62px}
+.bar.you{background:var(--pin);border:2px solid var(--ink);height:var(--h);max-width:14px;min-height:6px}
+.lab{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(100%,76px);height:62px;text-align:center;font-size:.8rem;line-height:1.25;padding-top:6px}
+.lab b{display:block;font-family:var(--head);font-weight:500;font-size:.95rem}
+.you-note{position:absolute;bottom:92px;left:calc(var(--you-left,0px));font-size:.85rem;font-weight:600;white-space:nowrap}
+.ground{background:var(--grass);color:#f1f5e2;padding:20px 0 12px;font-size:.95rem}
+.ground p{margin:0;max-width:44em}
+
+section{padding:56px 0}
+section.light{background:var(--paper)}
+section.dark{background:var(--ink);color:var(--paper)}
+
+/* player */
+#stage{position:relative;aspect-ratio:16/10;background:var(--ink);border-radius:6px;overflow:hidden;border:2px solid var(--ink)}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+#poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;color:var(--paper);background:linear-gradient(var(--sky-deep) 0 58%,var(--grass) 58% 100%)}
+#poster p{color:var(--ink);font-weight:600;max-width:26em;margin:0}
+.note{font-size:.95rem;margin-top:12px}
+
+/* controls */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+dl{margin:0}
+dt{font-family:var(--head);font-weight:500;margin-top:14px}
+dd{margin:0 0 0 0;color:inherit;opacity:.92}
+kbd{font-family:inherit;font-weight:600;background:var(--sky);color:var(--ink);padding:1px 8px;border-radius:4px;border:1px solid var(--sky-deep)}
+
+/* monsters */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--sky-deep);vertical-align:top}
+th{font-family:var(--head);font-weight:500}
+td.n{font-family:var(--head);font-weight:500;white-space:nowrap}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+
+footer{padding:34px 0 50px;font-size:.9rem;opacity:.85}
+
+@media (max-width:720px){
+  body{font-size:17px}
+  .two{grid-template-columns:1fr;gap:6px}
+  .chart{height:372px}
+  #stage{aspect-ratio:3/4}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>คุณสูง 1.7 เมตร<br>มอนสเตอร์สูง 600</h1>
+    <p class="lead" style="margin-top:18px">เกม 3 มิติบนเบราว์เซอร์ คุณเดินและบินอยู่กลางทุ่งหญ้ากว้าง 10 กิโลเมตร เสกมอนสเตอร์ได้เองจากปืน ดึงหรือยกมันด้วยปืนแรงโน้มถ่วง หรือยืนดูมันสู้กันเอง</p>
+    <div class="cta">
+      <a class="btn main" href="#play" id="goPlay">เล่นเลย</a>
+      <a class="btn alt" href="game.html">เปิดเต็มจอ</a>
+    </div>
+
+    <div class="chart" role="img" aria-label="กราฟเทียบความสูง คุณสูง 1.7 เมตร เทียบกับมอนสเตอร์ตั้งแต่ 100 ถึง 600 เมตร">
+      <div class="col"><div class="bar you" style="--h:6px"></div><div class="lab"><b>คุณ</b>1.7 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:53px"></div><div class="lab"><b>Tri Titan</b>100 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:53px"></div><div class="lab"><b>Red Dots</b>100 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:80px"></div><div class="lab"><b>News</b>150 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:96px"></div><div class="lab"><b>Doom</b>180 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:107px"></div><div class="lab"><b>Shark</b>200 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:133px"></div><div class="lab"><b>Faith</b>250 ม.</div></div>
+      <div class="col"><div class="bar" style="--h:320px"></div><div class="lab"><b>Behemoth</b>600 ม.</div></div>
+    </div>
+  </div>
+  <div class="ground">
+    <div class="wrap"><p>ความสูงเริ่มต้นของแต่ละตัวในเกม ปรับให้ใหญ่ขึ้นได้ถึง 1,000 เมตร แท่งสีเหลืองคือคุณ</p></div>
+  </div>
+</header>
+
+<section class="light" id="play">
+  <div class="wrap">
+    <h2>เล่นในหน้านี้</h2>
+    <div id="stage">
+      <iframe id="game" title="เกมสนามมอนสเตอร์ยักษ์" allow="fullscreen; autoplay" allowfullscreen></iframe>
+      <div id="poster">
+        <p>เกมมีขนาดใหญ่ ครั้งแรกอาจโหลดประมาณหนึ่งนาที รอจนข้อความในแผงเสกขึ้นว่า "พร้อมเสกแล้ว"</p>
+        <button class="btn main" id="start" type="button">เริ่มเกม</button>
+      </div>
+    </div>
+    <p class="note">เล่นบนมือถือให้กด <a href="game.html">เปิดเต็มจอ</a> จะใช้จอได้เต็มและควบคุมง่ายกว่า</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>เล่นบนคอม</h2>
+      <p>คลิกที่เกมก่อนเพื่อให้เมาส์หมุนมุมมองได้</p>
+      <dl>
+        <dt>เดินและวิ่ง</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> เดิน กด <kbd>Shift</kbd> ค้างเพื่อวิ่ง</dd>
+        <dt>บิน</dt><dd><kbd>F</kbd> เปิดปิดโหมดบิน <kbd>Space</kbd> ขึ้น <kbd>C</kbd> ลง</dd>
+        <dt>ปืนแรงโน้มถ่วง</dt><dd>เล็งที่มอนสเตอร์ คลิกซ้ายค้างเพื่อดึงเข้ามา คลิกขวาค้างเพื่อยกขึ้นฟ้า</dd>
+        <dt>ปืนเสก</dt><dd>กด <kbd>Q</kbd> สลับปืน เล็งพื้นแล้วคลิกซ้าย มอนสเตอร์โผล่ตรงจุดที่ยิง</dd>
+        <dt>เมนูเสก</dt><dd>กด <kbd>Esc</kbd> เพื่อปล่อยเมาส์ แล้วใช้แผงเสกมุมขวาบนเลือกตัวและขนาด</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>เล่นบนมือถือ</h2>
+      <p>เปิดแบบเต็มจอจะเล่นสะดวกที่สุด</p>
+      <dl>
+        <dt>เดิน</dt><dd>แตะวงกลมซ้ายล่างค้างแล้วเลื่อนไปทางที่ต้องการ</dd>
+        <dt>มองรอบ</dt><dd>ลากนิ้วบนจอฝั่งขวา</dd>
+        <dt>ปืน</dt><dd>ปุ่ม "ดึง" และ "ยก" ที่ขวาล่าง ในโหมดปืนเสก ปุ่ม "ดึง" จะกลายเป็น "เสก"</dd>
+        <dt>บิน</dt><dd>ปุ่ม "บิน" เหนือวงกลมเดิน แล้วใช้ปุ่มลูกศรขึ้นลง</dd>
+        <dt>เมนูเสก</dt><dd>ปุ่ม "แผงเสก" มุมขวาบน เลือกตัว ขนาด และสลับปืน</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap">
+    <h2>มอนสเตอร์ในสนาม</h2>
+    <p style="max-width:36em">ถ้าเปิดช่อง "ให้มอนสเตอร์สู้กันเอง" ตัวคนละชนิดจะเข้าหากันและสู้กันเอง ตัวที่เลือดหมดจะล้มลง</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ตัว</th><th>เลือด</th><th>จุดเด่น</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Behemoth</td><td class="num">1,000,000</td><td>เลือดน้อยเมื่อไหร่คำรามทันที ทำดาเมจ 300,000 ใส่ทุกตัวในรัศมี</td></tr>
+          <tr><td class="n">Aircraft Shark</td><td class="num">800,000</td><td>ลอยสูง 100 เมตร ยิ่งเลือดน้อยยิ่งตีแรง</td></tr>
+          <tr><td class="n">Wandering Faith</td><td class="num">700,000</td><td>ยิงเลเซอร์ม่วง 5 เส้นจากหัว สลับกันยิงทีละเส้น</td></tr>
+          <tr><td class="n">Wandering Doom</td><td class="num">200,000</td><td>เดินอย่างช้าๆ แต่ท่าคำรามทำดาเมจรอบตัว</td></tr>
+          <tr><td class="n">Red Tri Titan</td><td class="num">200,000</td><td>สู้ประชิดด้วยสี่ท่าโจมตี</td></tr>
+          <tr><td class="n">Breaking News</td><td class="num">200,000</td><td>ท่าจับและกระทืบ ดาเมจกลางๆ</td></tr>
+          <tr><td class="n">Giant (Red Dots)</td><td class="num">100,000</td><td>เลเซอร์แดงหลายจุด ดูดเลือดคืน ยิ่งสู้นานและยิ่งเลือดน้อยยิ่งต่อยรัว</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>โมเดลทั้งหมดเป็นผลงานของผู้สร้างต้นฉบับ เกมนี้เป็นงานทดลองส่วนตัว ไม่ได้มีวัตถุประสงค์เชิงพาณิชย์</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var frame=document.getElementById('game'),poster=document.getElementById('poster');
+  function start(){
+    if(!frame.getAttribute('src'))frame.setAttribute('src','game.html');
+    frame.style.display='block';poster.style.display='none';
+  }
+  document.getElementById('start').addEventListener('click',start);
+  document.getElementById('goPlay').addEventListener('click',function(){setTimeout(function(){document.getElementById('start').focus({preventScroll:true})},400)});
+})();
+</script>
+</body>
+</html>
